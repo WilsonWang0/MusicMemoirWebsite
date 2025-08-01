@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Travel Memoirs</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ 
+
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <h2 class="logo">Travel Memoirs</h2>
+      <div class="nav-links">
+        <span>Welcome, <%= user.username %></span>
+        <a href="/logout" class="logout-btn">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1>🗺️ Your Travel Memoirs</h1>
+    <p class="instruction">Double-click anywhere on the map to drop a pin and create a memoir</p>
+    
+    <div id="map"></div>
+    
+    <!-- Social Features Section -->
+    <div class="social-container">
+      <!-- Friends Panel -->
+      <div class="social-panel">
+        <h3>Friends & Sharing</h3>
+        <div class="tab-buttons">
+          <button class="tab-button active" onclick="openTab(event, 'friends-tab')">Friends</button>
+          <button class="tab-button" onclick="openTab(event, 'shared-memoirs-tab')">Shared Memoirs</button>
+          <button class="tab-button" onclick="openTab(event, 'music-tab')">Music</button>
+        </div>
+        
+        <!-- Friends Tab -->
+        <div id="friends-tab" class="tab-content active">
+          <div>
+            <input type="text" id="friend-search" class="search-box" placeholder="Search for users..." oninput="searchUsers(this.value)">
+            <button class="add-btn" onclick="toggleSearchResults()">Find Friends</button>
+          </div>
+          
+          <div id="search-results" style="display: none; margin-bottom: 15px;">
+            <h4>Search Results</h4>
+            <div id="user-search-results" class="friend-list"></div>
+          </div>
+          
+          <h4>Your Friends</h4>
+          <div id="friend-list" class="friend-list">
+            <!-- Friends will be loaded here -->
+          </div>
+          
+          <h4>Pending Requests</h4>
+          <div id="pending-list" class="friend-list">
+            <!-- Pending requests will be loaded here -->
+          </div>
+        </div>
+        
+        <!-- Shared Memoirs Tab -->
+        <div id="shared-memoirs-tab" class="tab-content">
+          <h4>Memoirs Shared With You</h4>
+          <div id="shared-memoirs-list" class="memoir-list">
+            <!-- Shared memoirs will be loaded here -->
+          </div>
+          
+          <h4>Share Your Memoirs</h4>
+          <div class="form-group">
+            <label for="memoir-to-share">Select Memoir:</label>
+            <select id="memoir-to-share">
+              <option value="">Select a memoir to share...</option>
+              <!-- Memoirs will be loaded here -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="friend-to-share-with">Share with:</label>
+            <select id="friend-to-share-with">
+              <option value="">Select a friend...</option>
+              <!-- Friends will be loaded here -->
+            </select>
+          </div>
+          <button class="share-btn" onclick="shareMemoir()">Share Memoir</button>
+        </div>
+        
+        <!-- Music Tab -->
+        <div id="music-tab" class="tab-content">
+          <h4>Spotify Music Search</h4>
+          <div class="spotify-auth">
+            
+              <a href="/spotify/login" class="spotify-login-btn">Connect to Spotify</a>
+            
+          </div>
+          
+          <div class="spotify-search">
+            <div class="form-group">
+              <input type="text" id="spotify-search-input" placeholder="Search for songs...">
+              <button id="spotify-search-btn" class="add-btn">Search</button>
+            </div>
+            <div id="spotify-results" class="music-list"></div>
+          </div>
+          
+          <h4>Your Music</h4>
+          <div id="music-list" class="music-list">
+            <!-- Music will be loaded here -->
+          </div>
+          
+          <h4>Music Shared With You</h4>
+          <div id="shared-music-list" class="music-list">
+            <!-- Shared music will be loaded here -->
+          </div>
+          
+          <h4>Share Music</h4>
+          <div class="form-group">
+            <label for="music-to-share">Select Music:</label>
+            <select id="music-to-share">
+              <option value="">Select music to share...</option>
+              <!-- Music will be loaded here -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="friend-to-share-music-with">Share with:</label>
+            <select id="friend-to-share-music-with">
+              <option value="">Select a friend...</option>
+              <!-- Friends will be loaded here -->
+            </select>
+          </div>
+          <button class="share-btn" onclick="shareMusic()">Share Music</button>
+        </div>
+      </div>
+      
+      <!-- Chat Panel -->
+      <div class="social-panel">
+        <h3>Group Chat</h3>
+        <button class="add-btn" onclick="openNewGroupModal()">Create New Group</button>
+        
+        <div class="tab-buttons" id="group-tabs">
+          <!-- Group tabs will be loaded here -->
+          <button class="tab-button active" onclick="openTab(event, 'create-group-tab')">Your Groups</button>
+        </div>
+        
+        <!-- Create Group Tab -->
+        <div id="create-group-tab" class="tab-content active">
+          <h4>Your Chat Groups</h4>
+          <div id="group-list" class="group-list">
+          </div>
+        </div>
+        
+      
+      </div>
+      
+      <!-- Direct Messages Panel -->
+      <div class="social-panel" id="direct-messages-panel">
+        <h3>Direct Messages</h3>
+        <div class="panel-split">
+          <!-- Conversations List -->
+          <div class="conversations-list">
+            <h4>Your Conversations</h4>
+            <div id="conversations-container" class="friend-list">
+              <!-- Conversations will be loaded here -->
+            </div>
+            <div class="friends-to-message">
+              <h4>Select a Friend to Message</h4>
+              <div id="friends-message-list" class="friend-list">
+                <!-- Will be populated dynamically -->
+              </div>
+            </div>
+          </div>
+          
+          <!-- Messages Area -->
+          <div class="messages-area" id="dm-messages-area">
+            <div class="messages-header">
+              <h4 id="dm-recipient-name">Select a friend to message</h4>
+            </div>
+            <div id="dm-messages-container" class="friend-list">
+              <!-- Messages will be loaded here -->
+            </div>
+            <div class="chat-input" id="dm-chat-input" style="display: none;">
+              <input type="text" id="dm-message-input" placeholder="Type a message...">
+              <button id="dm-send-button">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Create Group Modal -->
+  <div id="create-group-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeNewGroupModal()">&times;</span>
+      <h3>Create New Chat Group</h3>
+      <div class="form-group">
+        <label for="group-name">Group Name:</label>
+        <input type="text" id="group-name" placeholder="Enter group name">
+      </div>
+      <div class="form-group">
+        <label>Select Friends:</label>
+        <div id="friend-checkboxes" style="max-height: 200px; overflow-y: auto;">
+          <!-- Friend checkboxes will be loaded here -->
+        </div>
+      </div>
+      <button class="add-btn" onclick="createChatGroup()">Create Group</button>
+    </div>
+  </div>
+
+
+  <script>
+    // Global variables for map functionality
+    let map;
+    let markers = [];
+    let selectedMarker = null;
+    let infoWindow = null;
+    let newMarkerTemp = null; // Track new unsaved marker
+    
+    
+    // Global variables for social features
+    let currentUser = {
+      id: '<%= user._id %>',
+      username: '<%= user.username %>'
+    };
+    let friends = [];
+    let pendingFriends = [];
+    let myMemoirs = [];
+    let sharedMemoirs = [];
+    let myMusic = [];
+    let sharedMusic = [];
+    let chatGroups = [];
+    let currentChatGroup = null;
+    
+    // Initialize Google Maps
+    function initMap() {
+      // Default coordinates (San Francisco)
+      const mapCenter = { lat: 37.7749, lng: -122.4194 };
+      
+      // Create map centered at the default location
+      map = new google.maps.Map(document.getElementById("map"), {
+        zoom: 3,
+        center: mapCenter,
+      });
+      
+      // Create info window (will be reused)
+      infoWindow = new google.maps.InfoWindow({
+        maxWidth: 320
+      });
+      
+      // Add event listener for when info window is closed
+      infoWindow.addListener('closeclick', function() {
+        // If this was a new unsaved marker, remove it
+        if (selectedMarker && !selectedMarker.memoirData._id) {
+          removeUnsavedMarker();
+        }
+        selectedMarker = null;
+      });
+      
+      // Add DOUBLE click event listener to the map
+      map.addListener("dblclick", handleMapClick);
+      
+      // Load existing memoirs
+      loadMemoirs();
+      
+      // Load social data
+      loadFriends();
+      loadSharedMemoirs();
+      loadMusic();
+      loadSharedMusic();
+      loadChatGroups();
+
+      initDirectMessaging();
+    }
+    
+    // MAP FUNCTIONALITY
+    
+
+
+    // DIRECT MESSAGING FUNCTIONALITY
+
+    // Add this function to your JavaScript
+    function displayFriendsToMessage() {
+      const container = document.getElementById('friends-message-list');
+      
+      if (!container) return;
+      
+      container.innerHTML = '';
+      
+      if (friends.length === 0) {
+        container.innerHTML = '<div class="friend-item">No friends yet. Add friends first.</div>';
+        return;
+      }
+      
+      friends.forEach(friend => {
+        const item = document.createElement('div');
+        item.className = 'friend-item';
+        item.innerHTML = `
+          <div>
+            <strong>${friend.username}</strong>
+          </div>
+          <div>
+            <button onclick="startConversation('${friend.userId}', '${friend.username}')">Message</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // Function to start a conversation with a friend
+    function startConversation(userId, username) {
+      currentRecipient = userId;
+      document.getElementById('dm-recipient-name').textContent = `Chat with ${username}`;
+      loadDirectMessages(userId);
+      document.getElementById('dm-chat-input').style.display = 'flex';
+    }
+
+    // Global variables for direct messaging
+    let conversations = [];
+    let currentRecipient = null;
+
+    // Load conversations
+    function loadConversations() {
+      fetch('/api/messages/conversations')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to load conversations');
+          }
+          return response.json();
+        })
+        .then(data => {
+          conversations = data;
+          displayConversations();
+        })
+        .catch(error => {
+          console.error('Error loading conversations:', error);
+        });
+    }
+
+    // Display conversations
+    function displayConversations() {
+      const container = document.getElementById('conversations-container');
+      
+      if (!container) return;
+      
+      container.innerHTML = '';
+      
+      if (conversations.length === 0) {
+        container.innerHTML = '<div class="conversation-item">No conversations yet. Add friends to start messaging.</div>';
+        return;
+      }
+      
+      // Add an option to start a new conversation
+      const newConvoItem = document.createElement('div');
+      newConvoItem.className = 'conversation-item';
+      newConvoItem.innerHTML = '<strong>+ New Message</strong>';
+      newConvoItem.addEventListener('click', openNewMessageModal);
+      container.appendChild(newConvoItem);
+      
+      // Display existing conversations
+      conversations.forEach(user => {
+        const item = document.createElement('div');
+        item.className = 'conversation-item';
+        item.innerHTML = `<strong>${user.username}</strong>`;
+        
+        // Set active class if this is the current recipient
+        if (currentRecipient && user._id === currentRecipient) {
+          item.classList.add('active');
+        }
+        
+        item.addEventListener('click', () => {
+          // Remove active class from all conversations
+          document.querySelectorAll('.conversation-item').forEach(el => {
+            el.classList.remove('active');
+          });
+          
+          // Add active class to this conversation
+          item.classList.add('active');
+          
+          // Set current recipient and load messages
+          currentRecipient = user._id;
+          document.getElementById('dm-recipient-name').textContent = `Chat with ${user.username}`;
+          loadDirectMessages(user._id);
+          
+          // Show message input
+          document.getElementById('dm-chat-input').style.display = 'flex';
+        });
+        
+        container.appendChild(item);
+      });
+    }
+
+    // Load direct messages for a specific user
+    function loadDirectMessages(userId) {
+      fetch(`/api/messages/${userId}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to load messages');
+          }
+          return response.json();
+        })
+        .then(data => {
+          displayDirectMessages(data);
+        })
+        .catch(error => {
+          console.error('Error loading messages:', error);
+        });
+    }
+
+    // Display direct messages
+    function displayDirectMessages(messages) {
+      const container = document.getElementById('dm-messages-container');
+      
+      if (!container) return;
+      
+      container.innerHTML = '';
+      
+      if (messages.length === 0) {
+        container.innerHTML = '<div class="message-item">No messages yet. Start the conversation!</div>';
+        return;
+      }
+      
+      messages.forEach(message => {
+        const isSent = message.sender._id === currentUser.id;
+        
+        const messageEl = document.createElement('div');
+        messageEl.className = `message-bubble ${isSent ? 'message-sent' : 'message-received'}`;
+        
+        // Create message content
+        messageEl.innerHTML = `
+          <div>${message.content}</div>
+          <div class="message-time">${new Date(message.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+        `;
+        
+        container.appendChild(messageEl);
+      });
+      
+      // Scroll to bottom
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // Send direct message
+    function sendDirectMessage() {
+      if (!currentRecipient) return;
+      
+      const input = document.getElementById('dm-message-input');
+      const content = input.value.trim();
+      
+      if (!content) return;
+      
+      fetch(`/api/messages/${currentRecipient}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ content })
+      })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to send message');
+          }
+          return response.json();
+        })
+        .then(data => {
+          // Clear input
+          input.value = '';
+          
+          // Reload messages
+          loadDirectMessages(currentRecipient);
+        })
+        .catch(error => {
+          console.error('Error sending message:', error);
+          alert('Failed to send message');
+        });
+    }
+
+    // New Message Modal
+    function openNewMessageModal() {
+      // We'll leverage the existing friend list
+      // Let's check if we have friends
+      if (friends.length === 0) {
+        alert('You need to add friends before you can message them.');
+        return;
+      }
+      
+      // Create a temporary simple modal
+      const modal = document.createElement('div');
+      modal.style.position = 'fixed';
+      modal.style.top = '0';
+      modal.style.left = '0';
+      modal.style.width = '100%';
+      modal.style.height = '100%';
+      modal.style.backgroundColor = 'rgba(0,0,0,0.5)';
+      modal.style.zIndex = '1000';
+      modal.style.display = 'flex';
+      modal.style.justifyContent = 'center';
+      modal.style.alignItems = 'center';
+      
+      const modalContent = document.createElement('div');
+      modalContent.style.backgroundColor = 'white';
+      modalContent.style.padding = '20px';
+      modalContent.style.borderRadius = '8px';
+      modalContent.style.width = '400px';
+      
+      modalContent.innerHTML = `
+        <h3>Start New Conversation</h3>
+        <p>Select a friend to message:</p>
+        <div style="max-height: 300px; overflow-y: auto;" id="friends-to-message">
+          ${friends.map(friend => `
+            <div class="conversation-item" data-id="${friend.userId}">
+              <strong>${friend.username}</strong>
+            </div>
+          `).join('')}
+        </div>
+        <div style="text-align: right; margin-top: 15px;">
+          <button id="close-new-message-modal" style="background-color: #f44336; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; margin-right: 10px;">Cancel</button>
+        </div>
+      `;
+      
+      modal.appendChild(modalContent);
+      document.body.appendChild(modal);
+      
+      // Add event listeners
+      document.getElementById('close-new-message-modal').addEventListener('click', () => {
+        document.body.removeChild(modal);
+      });
+      
+      // Add click events to friend items
+      const friendItems = modalContent.querySelectorAll('.conversation-item');
+      friendItems.forEach(item => {
+        item.addEventListener('click', () => {
+          const friendId = item.getAttribute('data-id');
+          const friendName = item.querySelector('strong').textContent;
+          
+          // Close modal
+          document.body.removeChild(modal);
+          
+          // Set current recipient and load messages
+          currentRecipient = friendId;
+          document.getElementById('dm-recipient-name').textContent = `Chat with ${friendName}`;
+          loadDirectMessages(friendId);
+          
+          // Show message input
+          document.getElementById('dm-chat-input').style.display = 'flex';
+          
+          // Update conversation list active item
+          loadConversations();
+        });
+      });
+    }
+
+    // Modify initDirectMessaging() to ensure friends are loaded first
+    function initDirectMessaging() {
+      // Load friends first, then handle conversations
+      loadFriends().then(() => {
+        // Load conversations
+        loadConversations();
+        
+        // Display friends to message
+        displayFriendsToMessage();
+        
+        // // Add event listener to send button
+        // const sendButton = document.getElementById('dm-send-button');
+        // if (sendButton) {
+        //   sendButton.addEventListener('click', sendDirectMessage);
+        // }
+        
+        
+        // // Add event listener to message input for Enter key
+        // const messageInput = document.getElementById('dm-message-input');
+        // if (messageInput) {
+        //   messageInput.addEventListener('keypress', function(e) {
+        //     if (e.key === 'Enter') {
+        //       e.preventDefault();
+        //       sendDirectMessage();
+        //     }
+        //   },{ once: true });
+        // }
+
+
+        // Define a named function for Enter keypress
+          function handleDMKeyPress(e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              sendDirectMessage();
+            }
+          }
+
+          // Add event listener to send button (only once)
+          const sendButton = document.getElementById('dm-send-button');
+          if (sendButton && !sendButton.dataset.listenerAdded) {
+            sendButton.addEventListener('click', sendDirectMessage);
+            sendButton.dataset.listenerAdded = "true";
+          }
+
+          // Add event listener to message input for Enter key (only once)
+          const messageInput = document.getElementById('dm-message-input');
+          if (messageInput && !messageInput.dataset.listenerAdded) {
+            messageInput.addEventListener('keypress', handleDMKeyPress);
+            messageInput.dataset.listenerAdded = "true";
+          }
+
+      });
+    }
+
+
+    
+    
+    // Function to load existing memoirs from the server
+    function loadMemoirs() {
+      fetch('/api/memoirs')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to load memoirs');
+          }
+          return response.json();
+        })
+        .then(data => {
+          // Store memoirs for sharing functionality
+          myMemoirs = data;
+          
+          // Populate memoir select dropdown
+          const memoirSelect = document.getElementById('memoir-to-share');
+          memoirSelect.innerHTML = '<option value="">Select a memoir to share...</option>';
+          
+          data.forEach(memoir => {
+            // Create markers for each memoir
+            createMarkerFromData(memoir);
+            
+            // Add to memoir select dropdown
+            const option = document.createElement('option');
+            option.value = memoir._id;
+            option.textContent = memoir.title || 'Untitled Memoir';
+            memoirSelect.appendChild(option);
+          });
+        })
+        .catch(error => {
+          console.error('Error loading memoirs:', error);
+        });
+    }
+    
+    // Create a marker from memoir data
+    function createMarkerFromData(memoir) {
+      const marker = new google.maps.Marker({
+        position: { lat: memoir.lat, lng: memoir.lng },
+        map: map,
+        title: memoir.title || 'Untitled'
+      });
+      
+      // Store the memoir data with the marker
+      marker.memoirData = memoir;
+      
+      // Add click event to marker
+      marker.addListener("click", function() {
+        showInfoWindow(marker);
+      });
+      
+      // Add to markers array
+      markers.push(marker);
+      
+      return marker;
+    }
+    
+    // Handle map click event
+    function handleMapClick(event) {
+      // Remove any previous unsaved marker
+      if (newMarkerTemp) {
+        removeUnsavedMarker();
+      }
+      
+      const newMemoir = {
+        lat: event.latLng.lat(),
+        lng: event.latLng.lng(),
+        time: new Date().toISOString(),
+        title: '',
+        story: ''
+      };
+      
+      // Create a new marker
+      const marker = new google.maps.Marker({
+        position: { lat: newMemoir.lat, lng: newMemoir.lng },
+        map: map
+      });
+      
+      // Store the memoir data with the marker
+      marker.memoirData = newMemoir;
+      
+      // Track this new marker as our temporary one
+      newMarkerTemp = marker;
+      selectedMarker = marker;
+      
+      // Add click event to marker
+      marker.addListener("click", function() {
+        showInfoWindow(marker);
+      });
+      
+      // Show info window for the new marker
+      showInfoWindow(marker);
+    }
+    
+    // Remove unsaved marker from the map
+    function removeUnsavedMarker() {
+      if (newMarkerTemp) {
+        // Remove marker from map
+        newMarkerTemp.setMap(null);
+        
+        // Remove from our markers array if it was added
+        const index = markers.indexOf(newMarkerTemp);
+        if (index > -1) {
+          markers.splice(index, 1);
+        }
+        
+        newMarkerTemp = null;
+      }
+    }
+    
+    // Show info window with form for a marker
+    function showInfoWindow(marker) {
+      selectedMarker = marker;
+      const isNewMarker = !marker.memoirData._id;
+      
+      // Create form content with appropriate buttons
+      let buttons = '';
+      
+      if (isNewMarker) {
+        // For new markers, show Save and Cancel buttons
+        buttons = `
+          <div class="button-group">
+            <div class="left-buttons">
+              <button type="submit">Save Memoir</button>
+              <button type="button" class="cancel-btn" id="cancelMemoirBtn">Cancel</button>
+            </div>
+          </div>
+        `;
+      } else {
+        // For existing markers, show Save and Delete buttons
+        buttons = `
+          <div class="button-group">
+            <div class="left-buttons">
+              <button type="submit">Save Changes</button>
+            </div>
+            <button type="button" class="delete-btn" id="deleteMemoirBtn">Delete</button>
+          </div>
+        `;
+      }
+        
+      const contentString = `
+        <div class="info-window-content">
+          <form id="memoirForm">
+            <input 
+              id="memoirTitle" 
+              placeholder="Title" 
+              value="${marker.memoirData.title || ''}"
+            >
+            <textarea 
+              id="memoirStory" 
+              placeholder="Your travel story..."
+            >${marker.memoirData.story || ''}</textarea>
+            ${buttons}
+          </form>
+        </div>
+      `;
+      
+      // Set content and open the info window
+      infoWindow.setContent(contentString);
+      infoWindow.open(map, marker);
+      
+      // Add event listeners to the form (after a short delay to ensure the DOM is ready)
+      setTimeout(() => {
+        const form = document.getElementById('memoirForm');
+        if (form) {
+          form.addEventListener('submit', saveMemoir);
+        }
+        
+        // Add event listener for cancel button if it exists
+        const cancelBtn = document.getElementById('cancelMemoirBtn');
+        if (cancelBtn) {
+          cancelBtn.addEventListener('click', function() {
+            // Close info window
+            infoWindow.close();
+            
+            // Remove the marker
+            removeUnsavedMarker();
+            
+            selectedMarker = null;
+          });
+        }
+        
+        // Add event listener for delete button if it exists
+        const deleteBtn = document.getElementById('deleteMemoirBtn');
+        if (deleteBtn) {
+          deleteBtn.addEventListener('click', function() {
+            if (confirm('Are you sure you want to delete this memoir?')) {
+              deleteMemoir(marker);
+            }
+          });
+        }
+      }, 100);
+    }
+    
+    // Delete a memoir
+    function deleteMemoir(marker) {
+      if (!marker || !marker.memoirData._id) return;
+      
+      fetch(`/api/memoirs/${marker.memoirData._id}`, {
+        method: 'DELETE'
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to delete memoir');
+        }
+        return response.json();
+      })
+      .then(data => {
+        console.log('Memoir deleted:', data);
+        
+        // Remove marker from map
+        marker.setMap(null);
+        
+        // Remove from markers array
+        const index = markers.indexOf(marker);
+        if (index > -1) {
+          markers.splice(index, 1);
+        }
+        
+        // Remove from myMemoirs array
+        const memoirIndex = myMemoirs.findIndex(m => m._id === marker.memoirData._id);
+        if (memoirIndex > -1) {
+          myMemoirs.splice(memoirIndex, 1);
+          
+          // Update memoir dropdown
+          const memoirSelect = document.getElementById('memoir-to-share');
+          memoirSelect.innerHTML = '<option value="">Select a memoir to share...</option>';
+          myMemoirs.forEach(memoir => {
+            const option = document.createElement('option');
+            option.value = memoir._id;
+            option.textContent = memoir.title || 'Untitled Memoir';
+            memoirSelect.appendChild(option);
+          });
+        }
+        
+        // Close info window
+        infoWindow.close();
+        
+        // Reset selected marker
+        selectedMarker = null;
+      })
+      .catch(error => {
+        console.error('Error deleting memoir:', error);
+        alert('Failed to delete memoir. Please try again.');
+      });
+    }
+    
+    // Save memoir data
+    function saveMemoir(event) {
+      event.preventDefault();
+      
+      if (!selectedMarker) return;
+      
+      // Get form values
+      const title = document.getElementById('memoirTitle').value;
+      const story = document.getElementById('memoirStory').value;
+      
+      // Update the memoir data
+      selectedMarker.memoirData.title = title;
+      selectedMarker.memoirData.story = story;
+      
+      // Update marker title
+      selectedMarker.setTitle(title || 'Untitled');
+      
+      // Send to server
+      fetch('/api/memoirs', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(selectedMarker.memoirData)
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to save memoir');
+        }
+        return response.json();
+      })
+      .then(data => {
+        console.log('Memoir saved:', data);
+        
+        // If this was a new memoir, update the ID
+        if (data._id) {
+          selectedMarker.memoirData._id = data._id;
+          
+          // Add to myMemoirs array
+          myMemoirs.push(data);
+          
+          // Update memoir dropdown
+          const memoirSelect = document.getElementById('memoir-to-share');
+          const option = document.createElement('option');
+          option.value = data._id;
+          option.textContent = data.title || 'Untitled Memoir';
+          memoirSelect.appendChild(option);
+          
+          // If this was our temp marker, add it to the permanent markers array
+          if (selectedMarker === newMarkerTemp) {
+            markers.push(selectedMarker);
+            newMarkerTemp = null; // No longer a temp marker
+          }
+        } else {
+          // Update memoir in myMemoirs array
+          const memoirIndex = myMemoirs.findIndex(m => m._id === data._id);
+          if (memoirIndex > -1) {
+            myMemoirs[memoirIndex] = data;
+            
+            // Update memoir dropdown
+            const memoirSelect = document.getElementById('memoir-to-share');
+            const options = memoirSelect.options;
+            for (let i = 0; i < options.length; i++) {
+              if (options[i].value === data._id) {
+                options[i].textContent = data.title || 'Untitled Memoir';
+                break;
+              }
+            }
+          }
+        }
+        
+        // Close the info window
+        infoWindow.close();
+        selectedMarker = null;
+      })
+      .catch(error => {
+        console.error('Error saving memoir:', error);
+        alert('Failed to save your memoir. Please try again.');
+      });
+    }
+    
+    // SOCIAL FEATURES FUNCTIONALITY
+    
+    // Tab functionality
+    function openTab(evt, tabId) {
+      // Hide all tab contents
+      const tabContents = document.getElementsByClassName('tab-content');
+      for (let i = 0; i < tabContents.length; i++) {
+        tabContents[i].classList.remove('active');
+      }
+      
+      // Remove active class from all tab buttons
+      const tabButtons = evt.currentTarget.parentNode.getElementsByClassName('tab-button');
+      for (let i = 0; i < tabButtons.length; i++) {
+        tabButtons[i].classList.remove('active');
+      }
+      
+      // Show the current tab and add active class to the button
+      document.getElementById(tabId).classList.add('active');
+      evt.currentTarget.classList.add('active');
+    }
+    
+    // FRIENDS FUNCTIONALITY
+    
+    // Modify loadFriends() to return a promise
+    function loadFriends() {
+      return new Promise((resolve, reject) => {
+        fetch('/api/friends')
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('Failed to load friends');
+            }
+            return response.json();
+          })
+          .then(data => {
+            // Process accepted friends
+            friends = [];
+            const acceptedSent = data.sent.filter(f => f.status === 'accepted');
+            const acceptedReceived = data.received.filter(f => f.status === 'accepted');
+            
+            acceptedSent.forEach(friendship => {
+              friends.push({
+                friendshipId: friendship._id,
+                userId: friendship.friend._id,
+                username: friendship.friend.username,
+                email: friendship.friend.email
+              });
+            });
+            
+            acceptedReceived.forEach(friendship => {
+              friends.push({
+                friendshipId: friendship._id,
+                userId: friendship.user._id,
+                username: friendship.user.username,
+                email: friendship.user.email
+              });
+            });
+            
+            // Process pending requests
+            pendingFriends = {
+              sent: data.sent.filter(f => f.status === 'pending'),
+              received: data.received.filter(f => f.status === 'pending')
+            };
+            
+            // Update UI
+            displayFriends();
+            updateFriendDropdowns();
+            resolve(); // Resolve the promise when done
+          })
+          .catch(error => {
+            console.error('Error loading friends:', error);
+            reject(error);
+          });
+      });
+    }
+    
+    // Display friends in the UI
+    function displayFriends() {
+      const friendList = document.getElementById('friend-list');
+      const pendingList = document.getElementById('pending-list');
+      
+      // Clear existing lists
+      friendList.innerHTML = '';
+      pendingList.innerHTML = '';
+      
+      // Display accepted friends
+      if (friends.length === 0) {
+        friendList.innerHTML = '<div class="friend-item">No friends yet. Search for users to add friends.</div>';
+      } else {
+        friends.forEach(friend => {
+          const friendItem = document.createElement('div');
+          friendItem.className = 'friend-item';
+          friendItem.innerHTML = `
+            <div>
+              <strong>${friend.username}</strong>
+              <div>${friend.email}</div>
+            </div>
+            <div class="friend-actions">
+              <button class="remove-btn" onclick="removeFriend('${friend.friendshipId}')">Remove</button>
+            </div>
+          `;
+          friendList.appendChild(friendItem);
+        });
+      }
+      
+      // Display pending requests
+      let pendingContent = '';
+      
+      // Requests sent by user
+      pendingFriends.sent.forEach(request => {
+        pendingContent += `
+          <div class="friend-item">
+            <div>
+              <strong>${request.friend.username}</strong>
+              <div>${request.friend.email}</div>
+              <div><small>Request sent</small></div>
+            </div>
+            <div class="friend-actions">
+              <button class="remove-btn" onclick="removeFriend('${request._id}')">Cancel</button>
+            </div>
+          </div>
+        `;
+      });
+      
+      // Requests received by user
+      pendingFriends.received.forEach(request => {
+        pendingContent += `
+          <div class="friend-item">
+            <div>
+              <strong>${request.user.username}</strong>
+              <div>${request.user.email}</div>
+              <div><small>Request received</small></div>
+            </div>
+            <div class="friend-actions">
+              <button onclick="acceptFriend('${request._id}')">Accept</button>
+              <button class="remove-btn" onclick="declineFriend('${request._id}')">Decline</button>
+            </div>
+          </div>
+        `;
+      });
+      
+      if (pendingContent === '') {
+        pendingList.innerHTML = '<div class="friend-item">No pending requests.</div>';
+      } else {
+        pendingList.innerHTML = pendingContent;
+      }
+    }
+    
+    // Update friend dropdowns for sharing
+    function updateFriendDropdowns() {
+      const friendDropdowns = [
+        document.getElementById('friend-to-share-with'),
+        document.getElementById('friend-to-share-music-with')
+      ];
+      
+      friendDropdowns.forEach(dropdown => {
+        if (!dropdown) return;
+        
+        dropdown.innerHTML = '<option value="">Select a friend...</option>';
+        
+        friends.forEach(friend => {
+          const option = document.createElement('option');
+          option.value = friend.userId;
+          option.textContent = friend.username;
+          dropdown.appendChild(option);
+        });
+      });
+      
+      // Also update friend checkboxes for group chat
+      const friendCheckboxes = document.getElementById('friend-checkboxes');
+      if (friendCheckboxes) {
+        friendCheckboxes.innerHTML = '';
+        
+        if (friends.length === 0) {
+          friendCheckboxes.innerHTML = '<div>No friends available. Add friends first.</div>';
+        } else {
+          friends.forEach(friend => {
+            const checkbox = document.createElement('div');
+            checkbox.innerHTML = `
+              <input type="checkbox" id="friend-${friend.userId}" value="${friend.userId}">
+              <label for="friend-${friend.userId}">${friend.username}</label>
+            `;
+            friendCheckboxes.appendChild(checkbox);
+          });
+        }
+      }
+    }
+    
+    // Search for users
+    function searchUsers(query) {
+      if (query.length < 2) {
+        document.getElementById('user-search-results').innerHTML = '<div class="friend-item">Type at least 2 characters to search</div>';
+        return;
+      }
+      
+      fetch(`/api/users/search?query=${encodeURIComponent(query)}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to search users');
+          }
+          return response.json();
+        })
+        .then(users => {
+          const resultsContainer = document.getElementById('user-search-results');
+          
+          if (users.length === 0) {
+            resultsContainer.innerHTML = '<div class="friend-item">No users found</div>';
+            return;
+          }
+          
+          resultsContainer.innerHTML = '';
+          
+          users.forEach(user => {
+            // Check if already friends or request pending
+            const isFriend = friends.some(f => f.userId === user._id);
+            const isPendingSent = pendingFriends.sent.some(r => r.friend._id === user._id);
+            const isPendingReceived = pendingFriends.received.some(r => r.user._id === user._id);
+            
+            const userItem = document.createElement('div');
+            userItem.className = 'friend-item';
+            
+            if (isFriend) {
+              userItem.innerHTML = `
+                <div>
+                  <strong>${user.username}</strong>
+                  <div>${user.email}</div>
+                  <div><small>Already friends</small></div>
+                </div>
+              `;
+            } else if (isPendingSent) {
+              userItem.innerHTML = `
+                <div>
+                  <strong>${user.username}</strong>
+                  <div>${user.email}</div>
+                  <div><small>Request sent</small></div>
+                </div>
+              `;
+            } else if (isPendingReceived) {
+              userItem.innerHTML = `
+                <div>
+                  <strong>${user.username}</strong>
+                  <div>${user.email}</div>
+                  <div><small>Request received</small></div>
+                </div>
+                <div class="friend-actions">
+                  <button onclick="acceptFriendByUserId('${user._id}')">Accept</button>
+                </div>
+              `;
+            } else {
+              userItem.innerHTML = `
+                <div>
+                  <strong>${user.username}</strong>
+                  <div>${user.email}</div>
+                </div>
+                <div class="friend-actions">
+                  <button onclick="sendFriendRequest('${user._id}')">Add Friend</button>
+                </div>
+              `;
+            }
+            
+            resultsContainer.appendChild(userItem);
+          });
+        })
+        .catch(error => {
+          console.error('Error searching users:', error);
+          document.getElementById('user-search-results').innerHTML = 
+            '<div class="friend-item">Error searching users</div>';
+        });
+    }
+    
+    // Toggle search results visibility
+    function toggleSearchResults() {
+      const searchResults = document.getElementById('search-results');
+      const isVisible = searchResults.style.display !== 'none';
+      
+      searchResults.style.display = isVisible ? 'none' : 'block';
+      
+      if (!isVisible) {
+        // Clear and trigger a search when showing
+        const searchBox = document.getElementById('friend-search');
+        const query = searchBox.value;
+        
+        if (query.length >= 2) {
+          searchUsers(query);
+        } else {
+          document.getElementById('user-search-results').innerHTML = 
+            '<div class="friend-item">Type at least 2 characters to search</div>';
+        }
+      }
+    }
+    
+    // Send friend request
+    function sendFriendRequest(friendId) {
+      fetch('/api/friends/request', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ friendId })
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to send friend request');
+        }
+        return response.json();
+      })
+      .then(data => {
+        alert('Friend request sent successfully');
+        loadFriends(); // Reload friends list
+      })
+      .catch(error => {
+        console.error('Error sending friend request:', error);
+        alert('Failed to send friend request');
+      });
+    }
+    
+    // Accept friend request
+    function acceptFriend(requestId) {
+      fetch(`/api/friends/accept/${requestId}`, {
+        method: 'PUT'
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to accept friend request');
+        }
+        return response.json();
+      })
+      .then(data => {
+        alert('Friend request accepted');
+        loadFriends(); // Reload friends list
+      })
+      .catch(error => {
+        console.error('Error accepting friend request:', error);
+        alert('Failed to accept friend request');
+      });
+    }
+    
+    // Accept friend request by user ID (for search results)
+    function acceptFriendByUserId(userId) {
+      const request = pendingFriends.received.find(r => r.user._id === userId);
+      if (request) {
+        acceptFriend(request._id);
+      }
+    }
+    
+    // Decline friend request
+    function declineFriend(requestId) {
+      fetch(`/api/friends/decline/${requestId}`, {
+        method: 'PUT'
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to decline friend request');
+        }
+        return response.json();
+      })
+      .then(data => {
+        alert('Friend request declined');
+        loadFriends(); // Reload friends list
+      })
+      .catch(error => {
+        console.error('Error declining friend request:', error);
+        alert('Failed to decline friend request');
+      });
+    }
+    
+    // Remove friend
+    function removeFriend(friendshipId) {
+      if (confirm('Are you sure you want to remove this friend?')) {
+        fetch(`/api/friends/${friendshipId}`, {
+          method: 'DELETE'
+        })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to remove friend');
+          }
+          return response.json();
+        })
+        .then(data => {
+          alert('Friend removed successfully');
+          loadFriends(); // Reload friends list
+        })
+        .catch(error => {
+          console.error('Error removing friend:', error);
+          alert('Failed to remove friend');
+        });
+      }
+    }
+    
+    // SHARED MEMOIRS FUNCTIONALITY
+    
+    // Load shared memoirs
+    function loadSharedMemoirs() {
+      fetch('/api/memoirs/shared')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to load shared memoirs');
+          }
+          return response.json();
+        })
+        .then(data => {
+          sharedMemoirs = data;
+          displaySharedMemoirs();
+        })
+        .catch(error => {
+          console.error('Error loading shared memoirs:', error);
+        });
+    }
+    
+    // Display shared memoirs
+    function displaySharedMemoirs() {
+      const sharedMemoirsList = document.getElementById('shared-memoirs-list');
+      
+      if (!sharedMemoirsList) return;
+      
+      sharedMemoirsList.innerHTML = '';
+      
+      if (sharedMemoirs.length === 0) {
+        sharedMemoirsList.innerHTML = '<div class="memoir-item">No memoirs shared with you yet.</div>';
+        return;
+      }
+      
+      sharedMemoirs.forEach(shared => {
+        const memoir = shared.memoirId;
+        const sharer = shared.sharedBy;
+        
+        if (!memoir || !sharer) return;
+        
+        const memoirItem = document.createElement('div');
+        memoirItem.className = 'memoir-item';
+        memoirItem.innerHTML = `
+          <div>
+            <strong>${memoir.title || 'Untitled Memoir'}</strong>
+            <div>Shared by: ${sharer.username}</div>
+            <div><small>${new Date(shared.sharedAt).toLocaleString()}</small></div>
+          </div>
+          <div>
+            <button onclick="viewSharedMemoir(${memoir.lat}, ${memoir.lng}, '${memoir.title || ''}', '${memoir.story || ''}')">View on Map</button>
+          </div>
+        `;
+        sharedMemoirsList.appendChild(memoirItem);
+      });
+    }
+    
+    // View shared memoir on the map
+    function viewSharedMemoir(lat, lng, title, story) {
+      // Pan map to the location
+      map.panTo({ lat, lng });
+      map.setZoom(12);
+      
+      // Create a temporary marker
+      const marker = new google.maps.Marker({
+        position: { lat, lng },
+        map: map,
+        title: title || 'Shared Memoir',
+        icon: {
+          url: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png' // Blue marker for shared memoirs
+        }
+      });
+      
+      // Create info window content
+      const contentString = `
+        <div class="info-window-content">
+          <h3>${title || 'Untitled Memoir'}</h3>
+          <p>${story || 'No story provided.'}</p>
+          <p><small>This is a shared memoir (read-only)</small></p>
+        </div>
+      `;
+      
+      // Create and open info window
+      const sharedInfoWindow = new google.maps.InfoWindow({
+        content: contentString,
+        maxWidth: 300
+      });
+      
+      sharedInfoWindow.open(map, marker);
+      
+      // Remove marker when info window is closed
+      sharedInfoWindow.addListener('closeclick', function() {
+        marker.setMap(null);
+      });
+    }
+    
+    // Share a memoir with a friend
+    function shareMemoir() {
+      const memoirId = document.getElementById('memoir-to-share').value;
+      const friendId = document.getElementById('friend-to-share-with').value;
+      
+      if (!memoirId || !friendId) {
+        alert('Please select both a memoir and a friend to share with.');
+        return;
+      }
+      
+      fetch('/api/memoirs/share', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ memoirId, friendId })
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to share memoir');
+        }
+        return response.json();
+      })
+      .then(data => {
+        alert('Memoir shared successfully');
+      })
+      .catch(error => {
+        console.error('Error sharing memoir:', error);
+        alert('Failed to share memoir: ' + error.message);
+      });
+    }
+    
+    // MUSIC FUNCTIONALITY
+    
+    // Load music
+    function loadMusic() {
+      fetch('/api/music')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to load music');
+          }
+          return response.json();
+        })
+        .then(data => {
+          myMusic = data;
+          displayMusic();
+          updateMusicDropdown();
+        })
+        .catch(error => {
+          console.error('Error loading music:', error);
+        });
+    }
+    
+    // Display music
+    function displayMusic() {
+      const musicList = document.getElementById('music-list');
+      
+      if (!musicList) return;
+      
+      musicList.innerHTML = '';
+      
+      if (myMusic.length === 0) {
+        musicList.innerHTML = '<div class="music-item">No music added yet.</div>';
+        return;
+      }
+      
+      myMusic.forEach(music => {
+        const musicItem = document.createElement('div');
+        musicItem.className = 'music-item';
+        
+        let links = '';
+        if (music.youtubeLink) {
+          links += `<a href="${music.youtubeLink}" target="_blank">YouTube</a> `;
+        }
+        if (music.spotifyLink) {
+          links += `<a href="${music.spotifyLink}" target="_blank">Spotify</a>`;
+        }
+        
+        musicItem.innerHTML = `
+          <div>
+            <strong>${music.title}</strong>
+            <div>${music.artist || 'Unknown Artist'}</div>
+            <div>${links || 'No links provided'}</div>
+          </div>
+        `;
+        musicList.appendChild(musicItem);
+      });
+    }
+    
+    // Update music dropdown
+    function updateMusicDropdown() {
+      const musicSelect = document.getElementById('music-to-share');
+      
+      if (!musicSelect) return;
+      
+      musicSelect.innerHTML = '<option value="">Select music to share...</option>';
+      
+      myMusic.forEach(music => {
+        const option = document.createElement('option');
+        option.value = music._id;
+        option.textContent = `${music.title} - ${music.artist || 'Unknown Artist'}`;
+        musicSelect.appendChild(option);
+      });
+    }
+    
+    // Add new music
+    function addMusic() {
+      const title = document.getElementById('music-title').value;
+      const artist = document.getElementById('music-artist').value;
+      const youtubeLink = document.getElementById('music-youtube').value;
+      const spotifyLink = document.getElementById('music-spotify').value;
+      
+      if (!title) {
+        alert('Please enter a title for the music');
+        return;
+      }
+      
+      fetch('/api/music', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          title,
+          artist,
+          youtubeLink,
+          spotifyLink
+        })
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to add music');
+        }
+        return response.json();
+      })
+      .then(data => {
+        alert('Music added successfully');
+        
+        // Clear form
+        document.getElementById('music-title').value = '';
+        document.getElementById('music-artist').value = '';
+        document.getElementById('music-youtube').value = '';
+        document.getElementById('music-spotify').value = '';
+        
+        // Reload music
+        loadMusic();
+      })
+      .catch(error => {
+        console.error('Error adding music:', error);
+        alert('Failed to add music');
+      });
+    }
+    
+    // Load shared music
+    function loadSharedMusic() {
+      fetch('/api/music/shared')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to load shared music');
+          }
+          return response.json();
+        })
+        .then(data => {
+          sharedMusic = data;
+          displaySharedMusic();
+        })
+        .catch(error => {
+          console.error('Error loading shared music:', error);
+        });
+    }
+    
+    // Display shared music
+    function displaySharedMusic() {
+      const sharedMusicList = document.getElementById('shared-music-list');
+      
+      if (!sharedMusicList) return;
+      
+      sharedMusicList.innerHTML = '';
+      
+      if (sharedMusic.length === 0) {
+        sharedMusicList.innerHTML = '<div class="music-item">No music shared with you yet.</div>';
+        return;
+      }
+      
+      sharedMusic.forEach(shared => {
+        const music = shared.musicId;
+        const sharer = shared.sharedBy;
+        
+        if (!music || !sharer) return;
+        
+        const musicItem = document.createElement('div');
+        musicItem.className = 'music-item';
+        
+        let links = '';
+        if (music.youtubeLink) {
+          links += `<a href="${music.youtubeLink}" target="_blank">YouTube</a> `;
+        }
+        if (music.spotifyLink) {
+          links += `<a href="${music.spotifyLink}" target="_blank">Spotify</a>`;
+        }
+        
+        musicItem.innerHTML = `
+          <div>
+            <strong>${music.title}</strong>
+            <div>${music.artist || 'Unknown Artist'}</div>
+            <div>Shared by: ${sharer.username}</div>
+            <div>${links || 'No links provided'}</div>
+          </div>
+        `;
+        sharedMusicList.appendChild(musicItem);
+      });
+    }
+    
+    // Share music with a friend
+    function shareMusic() {
+      const musicId = document.getElementById('music-to-share').value;
+      const friendId = document.getElementById('friend-to-share-music-with').value;
+      
+      if (!musicId || !friendId) {
+        alert('Please select both music and a friend to share with.');
+        return;
+      }
+      
+      fetch('/api/music/share', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ musicId, friendId })
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to share music');
+        }
+        return response.json();
+      })
+      .then(data => {
+        alert('Music shared successfully');
+      })
+      .catch(error => {
+        console.error('Error sharing music:', error);
+        alert('Failed to share music: ' + error.message);
+      });
+    }
+
+
+        // Spotify functionality
+    function initSpotify() {
+      const searchBtn = document.getElementById('spotify-search-btn');
+      if (searchBtn) {
+        searchBtn.addEventListener('click', searchSpotify);
+      }
+      
+      const searchInput = document.getElementById('spotify-search-input');
+      if (searchInput) {
+        searchInput.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            searchSpotify();
+          }
+        });
+      }
+    }
+
+    // Search Spotify
+    function searchSpotify() {
+      const searchInput = document.getElementById('spotify-search-input');
+      const query = searchInput.value.trim();
+      
+      if (!query) return;
+      
+      const resultsContainer = document.getElementById('spotify-results');
+      
+      // Show loading
+      resultsContainer.innerHTML = '<div class="music-item">Searching...</div>';
+      
+      fetch(`/api/spotify/search?query=${encodeURIComponent(query)}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to search Spotify');
+          }
+          return response.json();
+        })
+        .then(tracks => {
+          displaySpotifyResults(tracks);
+        })
+        .catch(error => {
+          console.error('Error searching Spotify:', error);
+          resultsContainer.innerHTML = '<div class="music-item">Error searching Spotify. Make sure you are connected.</div>';
+        });
+    }
+
+    // Display Spotify search results
+    function displaySpotifyResults(tracks) {
+      const resultsContainer = document.getElementById('spotify-results');
+      
+      if (!resultsContainer) return;
+      
+      resultsContainer.innerHTML = '';
+      
+      if (tracks.length === 0) {
+        resultsContainer.innerHTML = '<div class="music-item">No tracks found</div>';
+        return;
+      }
+      
+      tracks.forEach(track => {
+        const trackItem = document.createElement('div');
+        trackItem.className = 'music-item';
+        
+        trackItem.innerHTML = `
+          <div class="track-info">
+            ${track.albumCover ? `<img src="${track.albumCover}" alt="${track.title}" width="50" height="50">` : ''}
+            <div>
+              <strong>${track.title}</strong>
+              <div>${track.artist || 'Unknown Artist'}</div>
+            </div>
+          </div>
+          <div>
+            ${track.previewUrl ? `<button class="preview-btn" data-url="${track.previewUrl}">Preview</button>` : ''}
+            <button class="add-btn" 
+              data-id="${track.id}" 
+              data-title="${track.title.replace(/"/g, '&quot;')}" 
+              data-artist="${(track.artist || '').replace(/"/g, '&quot;')}"
+              data-cover="${track.albumCover || ''}"
+              data-preview="${track.previewUrl || ''}"
+              data-uri="${track.spotifyUri || ''}"
+              data-url="${track.externalUrl || ''}">Add</button>
+          </div>
+        `;
+        
+        resultsContainer.appendChild(trackItem);
+        
+        // Add event listeners for buttons
+        const previewButtons = trackItem.querySelectorAll('.preview-btn');
+        previewButtons.forEach(btn => {
+          btn.addEventListener('click', function() {
+            const url = this.getAttribute('data-url');
+            playPreview(url);
+          });
+        });
+        
+        const addButtons = trackItem.querySelectorAll('.add-btn');
+        addButtons.forEach(btn => {
+          btn.addEventListener('click', function() {
+            const trackData = {
+              spotifyId: this.getAttribute('data-id'),
+              title: this.getAttribute('data-title'),
+              artist: this.getAttribute('data-artist'),
+              albumCover: this.getAttribute('data-cover'),
+              previewUrl: this.getAttribute('data-preview'),
+              spotifyUri: this.getAttribute('data-uri'),
+              externalUrl: this.getAttribute('data-url')
+            };
+            
+            addTrackToLibrary(trackData);
+          });
+        });
+      });
+    }
+
+    // Play preview
+    let audioPlayer = null;
+    function playPreview(url) {
+      if (audioPlayer) {
+        audioPlayer.pause();
+      }
+      
+      audioPlayer = new Audio(url);
+      audioPlayer.play();
+    }
+
+    // Add track to library
+    function addTrackToLibrary(trackData) {
+      fetch('/api/music/spotify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(trackData)
+      })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to add track');
+          }
+          return response.json();
+        })
+        .then(data => {
+          alert('Track added to your library');
+          loadMusic(); // Reload music library
+        })
+        .catch(error => {
+          console.error('Error adding track:', error);
+          alert('Failed to add track to library');
+        });
+    }
+
+    // Update the displayMusic function to handle Spotify tracks
+    function displayMusic() {
+      const musicList = document.getElementById('music-list');
+      
+      if (!musicList) return;
+      
+      musicList.innerHTML = '';
+      
+      if (myMusic.length === 0) {
+        musicList.innerHTML = '<div class="music-item">No music added yet.</div>';
+        return;
+      }
+      
+      myMusic.forEach(music => {
+        const musicItem = document.createElement('div');
+        musicItem.className = 'music-item';
+        
+        const albumArt = music.albumCover ? 
+          `<img src="${music.albumCover}" alt="${music.title}" width="50" height="50">` : '';
+        
+        const previewButton = music.previewUrl ? 
+          `<button class="preview-btn" data-url="${music.previewUrl}">Preview</button>` : '';
+        
+        const spotifyLink = music.externalUrl ? 
+          `<a href="${music.externalUrl}" target="_blank" class="spotify-link">Open in Spotify</a>` : '';
+        
+        musicItem.innerHTML = `
+          <div class="track-info">
+            ${albumArt}
+            <div>
+              <strong>${music.title}</strong>
+              <div>${music.artist || 'Unknown Artist'}</div>
+              ${spotifyLink}
+            </div>
+          </div>
+          <div>
+            ${previewButton}
+          </div>
+        `;
+        
+        musicList.appendChild(musicItem);
+        
+        // Add event listeners for preview buttons
+        const previewButtons = musicItem.querySelectorAll('.preview-btn');
+        previewButtons.forEach(btn => {
+          btn.addEventListener('click', function() {
+            const url = this.getAttribute('data-url');
+            playPreview(url);
+          });
+        });
+      });
+      
+      // Update music dropdown for sharing
+      updateMusicDropdown();
+    }
+
+    // Update the initMap function to call initSpotify
+    function initMap() {
+      // ... existing code ...
+      // Default coordinates (San Francisco)
+      const mapCenter = { lat: 37.7749, lng: -122.4194 };
+      
+      // Create map centered at the default location
+      map = new google.maps.Map(document.getElementById("map"), {
+        zoom: 3,
+        center: mapCenter,
+      });
+      
+      // Create info window (will be reused)
+      infoWindow = new google.maps.InfoWindow({
+        maxWidth: 320
+      });
+      
+      // Add event listener for when info window is closed
+      infoWindow.addListener('closeclick', function() {
+        // If this was a new unsaved marker, remove it
+        if (selectedMarker && !selectedMarker.memoirData._id) {
+          removeUnsavedMarker();
+        }
+        selectedMarker = null;
+      });
+      
+      // Add DOUBLE click event listener to the map
+      map.addListener("dblclick", handleMapClick);
+      
+      // Load existing memoirs
+      loadMemoirs();
+      
+      // Load social data
+      loadFriends();
+      loadSharedMemoirs();
+      loadMusic();
+      loadSharedMusic();
+      loadChatGroups();
+
+      initDirectMessaging();
+    
+      
+      // Load social data
+      loadFriends();
+      loadSharedMemoirs();
+      loadMusic();
+      loadSharedMusic();
+      loadChatGroups();
+      initDirectMessaging();
+      
+      // Initialize Spotify
+      initSpotify();
+    }
+    
+    // CHAT GROUPS FUNCTIONALITY
+    
+    // Load chat groups
+    function loadChatGroups() {
+      fetch('/api/chat/groups')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to load chat groups');
+          }
+          return response.json();
+        })
+        .then(data => {
+          chatGroups = data;
+          displayChatGroups();
+        })
+        .catch(error => {
+          console.error('Error loading chat groups:', error);
+        });
+    }
+    
+    // Display chat groups
+    function displayChatGroups() {
+      const groupList = document.getElementById('group-list');
+      
+      if (!groupList) return;
+      
+      groupList.innerHTML = '';
+      
+      if (chatGroups.length === 0) {
+        groupList.innerHTML = '<div class="group-item">No chat groups created yet.</div>';
+        return;
+      }
+      
+      chatGroups.forEach(group => {
+        const groupItem = document.createElement('div');
+        groupItem.className = 'group-item';
+        
+        // Format member list
+        const membersList = group.members
+          .map(member => member.username)
+          .join(', ');
+        
+        groupItem.innerHTML = `
+          <div>
+            <strong>${group.name}</strong>
+            <div><small>Created by: ${group.creator.username}</small></div>
+            <div><small>Members: ${membersList}</small></div>
+          </div>
+          <div>
+            <button onclick="openChatGroup('${group._id}', '${group.name}')">Open Chat</button>
+          </div>
+        `;
+        groupList.appendChild(groupItem);
+      });
+    }
+    
+    // Open chat group modal
+    function openNewGroupModal() {
+      // If no friends, show alert and return
+      if (friends.length === 0) {
+        alert('You need to add friends before creating a chat group.');
+        return;
+      }
+      
+      document.getElementById('create-group-modal').style.display = 'block';
+    }
+    
+    // Close chat group modal
+    function closeNewGroupModal() {
+      document.getElementById('create-group-modal').style.display = 'none';
+    }
+    
+    // Create new chat group
+    function createChatGroup() {
+      const groupName = document.getElementById('group-name').value;
+      
+      if (!groupName) {
+        alert('Please enter a name for the chat group');
+        return;
+      }
+      
+      // Get selected friends
+      const memberIds = [];
+      const checkboxes = document.querySelectorAll('#friend-checkboxes input[type="checkbox"]:checked');
+      
+      checkboxes.forEach(checkbox => {
+        memberIds.push(checkbox.value);
+      });
+      
+      if (memberIds.length === 0) {
+        alert('Please select at least one friend to add to the group');
+        return;
+      }
+      
+      fetch('/api/chat/groups', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: groupName,
+          memberIds
+        })
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to create chat group');
+        }
+        return response.json();
+      })
+      .then(data => {
+        alert('Chat group created successfully');
+        closeNewGroupModal();
+        
+        // Clear form
+        document.getElementById('group-name').value = '';
+        checkboxes.forEach(checkbox => {
+          checkbox.checked = false;
+        });
+        
+        // Reload chat groups
+        loadChatGroups();
+      })
+      .catch(error => {
+        console.error('Error creating chat group:', error);
+        alert('Failed to create chat group: ' + error.message);
+      });
+    }
+    
+    // Open chat group
+    function openChatGroup(groupId, groupName) {
+      // Check if tab already exists
+      const tabId = `chat-group-${groupId}`;
+      let tab = document.getElementById(tabId);
+      
+      if (!tab) {
+        // Create new tab
+        const tabButton = document.createElement('button');
+        tabButton.className = 'tab-button';
+        tabButton.setAttribute('onclick', `openTab(event, '${tabId}')`);
+        tabButton.textContent = groupName;
+        
+        // Add tab button to group tabs
+        const groupTabs = document.getElementById('group-tabs');
+        groupTabs.appendChild(tabButton);
+        
+        // Create tab content
+        tab = document.createElement('div');
+        tab.id = tabId;
+        tab.className = 'tab-content';
+        tab.innerHTML = `
+          <h4>${groupName}</h4>
+          <div id="messages-${groupId}" class="friend-list"></div>
+          <div class="chat-input">
+            <input type="text" id="message-input-${groupId}" placeholder="Type a message...">
+            <button onclick="sendMessage('${groupId}')">Send</button>
+          </div>
+        `;
+        
+        // Add tab content
+        const parentNode = document.getElementById('create-group-tab').parentNode;
+        parentNode.appendChild(tab);
+        
+        // Load messages
+        loadMessages(groupId);
+      }
+      
+      // Simulate click on tab
+      const tabButtons = document.querySelectorAll('#group-tabs .tab-button');
+      tabButtons.forEach(btn => btn.classList.remove('active'));
+      
+      const tabContents = document.querySelectorAll('.social-panel .tab-content');
+      tabContents.forEach(content => content.classList.remove('active'));
+      
+      document.getElementById(tabId).classList.add('active');
+      
+      // Find the tab button and add active class
+      for (let i = 0; i < tabButtons.length; i++) {
+        if (tabButtons[i].textContent === groupName) {
+          tabButtons[i].classList.add('active');
+          break;
+        }
+      }
+      
+      // Set current chat group
+      currentChatGroup = groupId;
+    }
+    
+    // Load messages for a chat group
+    function loadMessages(groupId) {
+      fetch(`/api/chat/groups/${groupId}/messages`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to load messages');
+          }
+          return response.json();
+        })
+        .then(data => {
+          displayMessages(groupId, data);
+        })
+        .catch(error => {
+          console.error('Error loading messages:', error);
+        });
+    }
+    
+    // Display messages
+    function displayMessages(groupId, messages) {
+      const messagesContainer = document.getElementById(`messages-${groupId}`);
+      
+      if (!messagesContainer) return;
+      
+      messagesContainer.innerHTML = '';
+      
+      if (messages.length === 0) {
+        messagesContainer.innerHTML = '<div class="message-item">No messages yet. Start the conversation!</div>';
+        return;
+      }
+      
+      messages.forEach(message => {
+        const messageItem = document.createElement('div');
+        messageItem.className = 'message-item';
+        
+        // Determine if this is the current user's message
+        const isCurrentUser = message.sender._id === currentUser.id;
+        
+        messageItem.innerHTML = `
+          <div>
+            <div class="message-sender">${isCurrentUser ? 'You' : message.sender.username}</div>
+            <div class="message-content">${message.content}</div>
+            <div class="message-time">${new Date(message.sentAt).toLocaleString()}</div>
+          </div>
+        `;
+        messagesContainer.appendChild(messageItem);
+      });
+      
+      // Scroll to bottom
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    
+    // Send message to chat group
+    function sendMessage(groupId) {
+      const inputElement = document.getElementById(`message-input-${groupId}`);
+      const content = inputElement.value.trim();
+      
+      if (!content) return;
+      
+      fetch(`/api/chat/groups/${groupId}/messages`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ content })
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to send message');
+        }
+        return response.json();
+      })
+      .then(data => {
+        // Clear input
+        inputElement.value = '';
+        
+        // Reload messages
+        loadMessages(groupId);
+      })
+      .catch(error => {
+        console.error('Error sending message:', error);
+        alert('Failed to send message');
+      });
+    }
+  </script>
+  <!-- Google Maps API with key -->
+  <script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA0olP9CzYeGArW3MZbuHW1B_NUcmvYq74&callback=initMap"></script>
+</body>
+</html>
